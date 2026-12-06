@@ -1,3 +1,4 @@
+import Spinner from '@components/spinner/spinner';
 import {useState} from 'react';
 import {SortType} from '@/constants/sorting';
 import {sortOffers} from '@/utils/sort-offers';
@@ -6,8 +7,8 @@ import CitiesList from '@components/cities-list/cities-list';
 import {CITIES} from '@/constants/city';
 import {useAppDispatch} from '@/hooks/use-app-dispatch';
 import {useAppSelector} from '@/hooks/use-app-selector';
-import {changeCity} from '@/store/action';
-import {selectCity, selectCityOffers} from '@/store/selectors';
+import {changeCity, fetchOffers} from '@/store/action';
+import {selectCity, selectCityOffers, selectOffersStatus} from '@/store/selectors';
 import Header from '@components/header/header';
 import OffersList from '@components/offers-list/offers-list';
 import Map from '@components/map/map';
@@ -18,6 +19,7 @@ type MainPageProps = {
 
 function MainPage({favoritesCount}: MainPageProps) {
   const dispatch = useAppDispatch();
+  const offersStatus = useAppSelector(selectOffersStatus);
   const city = useAppSelector(selectCity);
   const offers = useAppSelector(selectCityOffers);
   const [sorting, setSorting] = useState(SortType.Popular);
@@ -36,6 +38,23 @@ function MainPage({favoritesCount}: MainPageProps) {
   function handleSortingChange(selectedSorting: SortType) {
     setSorting(selectedSorting);
     setActiveOfferId(null);
+  }
+
+  function handleOffersRetry() {
+    void dispatch(fetchOffers());
+  }
+
+  if (offersStatus === 'loading') {
+    return <Spinner />;
+  }
+
+  if (offersStatus === 'error') {
+    return (
+      <main className="container">
+        <p role="alert">Could not load rental offers.</p>
+        <button type="button" onClick={handleOffersRetry}>Try again</button>
+      </main>
+    );
   }
 
   return (

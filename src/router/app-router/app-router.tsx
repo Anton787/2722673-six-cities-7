@@ -1,6 +1,5 @@
 import {useAppSelector} from '@/hooks/use-app-selector';
-import {selectOffers} from '@/store/selectors';
-import type {DetailedOffer, Offer, Review} from '@/types/offer';
+import {selectFavoriteOffers} from '@/store/selectors';
 import {BrowserRouter, Route, Routes} from 'react-router-dom';
 import {AppPath} from '@router/paths';
 import MainPage from '@pages/main-page/main-page';
@@ -10,14 +9,8 @@ import OfferPage from '@pages/offer-page/offer-page';
 import NotFoundPage from '@pages/not-found-page/not-found-page';
 import PrivateRoute from '@router/private-route/private-route';
 
-type AppRouterProps = {
-  favorites: Offer[];
-  detailedOffers: DetailedOffer[];
-  comments: Record<string, Review[]>;
-};
-
-function AppRouter({favorites, detailedOffers, comments}: AppRouterProps) {
-  const offers = useAppSelector(selectOffers);
+function AppRouter() {
+  const favorites = useAppSelector(selectFavoriteOffers);
 
   return (
     <BrowserRouter>
@@ -45,12 +38,7 @@ function AppRouter({favorites, detailedOffers, comments}: AppRouterProps) {
         <Route
           path={AppPath.offer}
           element={
-            <OfferPage
-              offers={detailedOffers}
-              nearbyOffers={offers}
-              comments={comments}
-              favoritesCount={favorites.length}
-            />
+            <OfferPage favoritesCount={favorites.length} />
           }
         />
         <Route
