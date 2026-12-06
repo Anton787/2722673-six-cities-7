@@ -2,12 +2,13 @@ import {useEffect} from 'react';
 import {useAppDispatch} from '@/hooks/use-app-dispatch';
 import {useAppSelector} from '@/hooks/use-app-selector';
 import {fetchOfferDetails} from '@/store/action';
-import {selectOfferDetails} from '@/store/selectors';
+import {selectAuthorizationStatus, selectOfferDetails} from '@/store/selectors';
 import Spinner from '@components/spinner/spinner';
 import ReviewsList from '@components/reviews-list/reviews-list';
 import Map from '@components/map/map';
 import Header from '@components/header/header';
-import {useParams} from 'react-router-dom';
+import {Navigate, useParams} from 'react-router-dom';
+import {AppPath} from '@router/paths';
 import CommentForm from '@components/comment-form/comment-form';
 import OffersList from '@components/offers-list/offers-list';
 import NotFoundPage from '@pages/not-found-page/not-found-page';
@@ -21,6 +22,7 @@ function OfferPage({favoritesCount}: OfferPageProps) {
   const {id} = useParams();
   const dispatch = useAppDispatch();
   const details = useAppSelector(selectOfferDetails);
+  const authorizationStatus = useAppSelector(selectAuthorizationStatus);
 
   useEffect(() => {
     if (id) {
@@ -38,7 +40,7 @@ function OfferPage({favoritesCount}: OfferPageProps) {
   }
 
   if (details.status === 'not-found') {
-    return <NotFoundPage />;
+    return <Navigate to={AppPath.offerNotFound} replace />;
   }
 
   if (!details.data) {
@@ -120,7 +122,7 @@ function OfferPage({favoritesCount}: OfferPageProps) {
               </div>
               <section className="offer__reviews reviews">
                 <ReviewsList reviews={offerComments} />
-                <CommentForm key={offer.id} />
+                {authorizationStatus === 'authorized' && <CommentForm key={offer.id} offerId={offer.id} />}
               </section>
             </div>
           </div>
