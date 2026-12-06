@@ -8,3 +8,11 @@ export const selectCityOffers = createSelector(
   [selectOffers, selectCity],
   (offers, city) => offers.filter((offer) => offer.city.name === city)
 );
+
+export const selectOffersStatus = (state: RootState) => state.offersStatus;
+export const selectOfferDetails = (state: RootState) => state.details;
+
+export const selectFavoriteOffers = createSelector(
+  [selectOffers],
+  (offers) => offers.filter((offer) => offer.isFavorite)
+);

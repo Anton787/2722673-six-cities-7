@@ -1,29 +1,51 @@
+import {useEffect} from 'react';
+import {useAppDispatch} from '@/hooks/use-app-dispatch';
+import {useAppSelector} from '@/hooks/use-app-selector';
+import {fetchOfferDetails} from '@/store/action';
+import {selectOfferDetails} from '@/store/selectors';
+import Spinner from '@components/spinner/spinner';
 import ReviewsList from '@components/reviews-list/reviews-list';
 import Map from '@components/map/map';
 import Header from '@components/header/header';
 import {useParams} from 'react-router-dom';
-import type {DetailedOffer, Offer, Review} from '@/types/offer';
 import CommentForm from '@components/comment-form/comment-form';
 import OffersList from '@components/offers-list/offers-list';
 import NotFoundPage from '@pages/not-found-page/not-found-page';
 import {MAX_NEARBY_OFFERS_COUNT} from '@/constants/offer';
 
 type OfferPageProps = {
-  offers: DetailedOffer[];
-  nearbyOffers: Offer[];
-  comments: Record<string, Review[]>;
   favoritesCount: number;
 };
 
-function OfferPage({offers, nearbyOffers, comments, favoritesCount}: OfferPageProps) {
+function OfferPage({favoritesCount}: OfferPageProps) {
   const {id} = useParams();
-  const offer = offers.find((item) => item.id === id);
+  const dispatch = useAppDispatch();
+  const details = useAppSelector(selectOfferDetails);
 
-  if (!offer) {
+  useEffect(() => {
+    if (id) {
+      const request = dispatch(fetchOfferDetails(id));
+      return () => request.abort();
+    }
+  }, [dispatch, id]);
+
+  if (!id) {
     return <NotFoundPage />;
   }
 
-  const offerComments = comments[offer.id] ?? [];
+  if (!details || details.id !== id || details.status === 'loading') {
+    return <Spinner />;
+  }
+
+  if (details.status === 'not-found') {
+    return <NotFoundPage />;
+  }
+
+  if (!details.data) {
+    return <main className="container"><p role="alert">Could not load the rental offer.</p></main>;
+  }
+
+  const {offer, nearbyOffers, comments: offerComments} = details.data;
   const displayedNearbyOffers = nearbyOffers
     .filter((item) => item.id !== offer.id)
     .slice(0, MAX_NEARBY_OFFERS_COUNT);

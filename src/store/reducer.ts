@@ -1,16 +1,29 @@
 import {createReducer} from '@reduxjs/toolkit';
 import type {Offer} from '@/types/offer';
 import {DEFAULT_CITY} from '@/constants/city';
-import {changeCity, loadOffers} from './action';
+import {changeCity, fetchOfferDetails, fetchOffers} from './action';
+import type {OfferDetails} from './action';
+
+type LoadingStatus = 'loading' | 'success' | 'error';
+type DetailsStatus = LoadingStatus | 'not-found';
 
 interface AppState {
   city: string;
   offers: Offer[];
+  offersStatus: LoadingStatus;
+  details: {
+    id: string;
+    requestId: string;
+    status: DetailsStatus;
+    data: OfferDetails | null;
+  } | null;
 }
 
 const initialState: AppState = {
   city: DEFAULT_CITY,
   offers: [],
+  offersStatus: 'loading',
+  details: null,
 };
 
 export const reducer = createReducer(initialState, (builder) => {
@@ -18,7 +31,28 @@ export const reducer = createReducer(initialState, (builder) => {
     .addCase(changeCity, (state, action) => {
       state.city = action.payload;
     })
-    .addCase(loadOffers, (state, action) => {
+    .addCase(fetchOffers.pending, (state) => {
+      state.offersStatus = 'loading';
+    })
+    .addCase(fetchOffers.fulfilled, (state, action) => {
       state.offers = action.payload;
+      state.offersStatus = 'success';
+    })
+    .addCase(fetchOffers.rejected, (state) => {
+      state.offersStatus = 'error';
+    })
+    .addCase(fetchOfferDetails.pending, (state, {meta}) => {
+      state.details = {id: meta.arg, requestId: meta.requestId, status: 'loading', data: null};
+    })
+    .addCase(fetchOfferDetails.fulfilled, (state, {meta, payload}) => {
+      if (state.details?.requestId === meta.requestId) {
+        state.details.status = 'success';
+        state.details.data = payload;
+      }
+    })
+    .addCase(fetchOfferDetails.rejected, (state, {meta, payload}) => {
+      if (state.details?.requestId === meta.requestId) {
+        state.details.status = payload ?? 'error';
+      }
     });
 });
