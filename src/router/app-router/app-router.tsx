@@ -30,7 +30,7 @@ function AppRouter() {
         <Route
           path={AppPath.favorites}
           element={
-            <PrivateRoute isAuthorized={false}>
+            <PrivateRoute>
               <FavoritesPage offers={favorites} />
             </PrivateRoute>
           }
