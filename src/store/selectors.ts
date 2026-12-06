@@ -23,9 +23,13 @@ export const selectDisplayedNearbyOffers = createSelector(
     .slice(0, MAX_NEARBY_OFFERS_COUNT)
 );
 
-export const selectFavoriteOffers = createSelector(
-  [selectOffers],
-  (offers) => offers.filter((offer) => offer.isFavorite)
+export const selectFavoriteOffers = (state: RootState) => state.favorites.offers;
+export const selectFavoritesStatus = (state: RootState) => state.favorites.status;
+export const selectFavoriteChange = (state: RootState, offerId: string) => state.favorites.changes[offerId]?.status;
+
+export const selectFavoriteIds = createSelector(
+  [selectFavoriteOffers],
+  (offers) => new Set(offers.map(({id}) => id))
 );
 
 export const selectFavoritesCount = createSelector(

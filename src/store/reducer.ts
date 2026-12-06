@@ -4,6 +4,7 @@ import {DEFAULT_CITY} from '@/constants/city';
 import {changeCity, fetchOffers} from './action';
 import {offer} from './offer';
 import {user} from './user';
+import {favorites} from './favorites';
 
 type LoadingStatus = 'loading' | 'success' | 'error';
 
@@ -36,4 +37,4 @@ const offers = createReducer(initialState, (builder) => {
     });
 });
 
-export const reducer = combineReducers({offers, offer, user});
+export const reducer = combineReducers({offers, offer, user, favorites});

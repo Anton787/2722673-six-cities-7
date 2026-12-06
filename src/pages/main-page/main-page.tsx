@@ -1,3 +1,4 @@
+import NoPlaces from '@components/no-places/no-places';
 import Spinner from '@components/spinner/spinner';
 import {useMemo, useState} from 'react';
 import {SortType} from '@/constants/sorting';
@@ -72,12 +73,7 @@ function MainPage() {
                 <OffersList offers={sortedOffers} onActiveOfferChange={setActiveOfferId} />
               </section>
             ) : (
-              <section className="cities__no-places">
-                <div className="cities__status-wrapper tabs__content">
-                  <b className="cities__status">No places to stay available</b>
-                  <p className="cities__status-description">We could not find any property available at the moment in {city}</p>
-                </div>
-              </section>
+              <NoPlaces city={city} />
             )}
             <div className="cities__right-section">
               {hasOffers && <Map key={city} city={offers[0].city} offers={offers} activeOfferId={activeOfferId} />}

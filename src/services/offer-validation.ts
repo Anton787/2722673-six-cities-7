@@ -45,7 +45,7 @@ function isBaseOffer(value: unknown): value is BaseOffer & Record<string, unknow
     && isLocation(value.location);
 }
 
-function isOffer(value: unknown): value is Offer {
+export function isOffer(value: unknown): value is Offer {
   return isBaseOffer(value) && isString(value.previewImage);
 }
 
