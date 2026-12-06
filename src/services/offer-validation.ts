@@ -49,7 +49,7 @@ function isOffer(value: unknown): value is Offer {
   return isBaseOffer(value) && isString(value.previewImage);
 }
 
-function isReview(value: unknown): value is Review {
+export function isReview(value: unknown): value is Review {
   return isRecord(value)
     && isString(value.id)
     && isString(value.comment)

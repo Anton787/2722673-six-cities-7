@@ -2,16 +2,47 @@ import {Fragment, useState} from 'react';
 import type {FormEvent} from 'react';
 import type {ReviewInput} from '@/types/offer';
 import {MAX_COMMENT_LENGTH, MIN_COMMENT_LENGTH, REVIEW_RATINGS} from '@/constants/review';
+import {useAppDispatch} from '@/hooks/use-app-dispatch';
+import {submitReview} from '@/store/action';
 
-function CommentForm() {
-  const [review, setReview] = useState<ReviewInput>({comment: '', rating: 0});
+type CommentFormProps = {
+  offerId: string;
+};
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+const EMPTY_REVIEW: ReviewInput = {comment: '', rating: 0};
+
+function CommentForm({offerId}: CommentFormProps) {
+  const dispatch = useAppDispatch();
+  const [review, setReview] = useState(EMPTY_REVIEW);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasError, setHasError] = useState(false);
+  const comment = review.comment.trim();
+  const canSubmit = REVIEW_RATINGS.some(({value}) => value === review.rating)
+    && comment.length >= MIN_COMMENT_LENGTH
+    && review.comment.length <= MAX_COMMENT_LENGTH;
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (!canSubmit || isSubmitting) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    setHasError(false);
+    const result = await dispatch(submitReview({offerId, review: {comment, rating: review.rating}}));
+
+    if (submitReview.fulfilled.match(result)) {
+      setReview(EMPTY_REVIEW);
+    } else {
+      setHasError(true);
+    }
+
+    setIsSubmitting(false);
   }
 
   return (
-    <form className="reviews__form form" onSubmit={handleSubmit}>
+    <form className="reviews__form form" onSubmit={(event) => void handleSubmit(event)} aria-busy={isSubmitting}>
       <label className="reviews__label form__label" htmlFor="review">Your review</label>
       <div className="reviews__rating-form form__rating">
         {REVIEW_RATINGS.map(({value, title}) => (
@@ -22,6 +53,7 @@ function CommentForm() {
               value={value}
               id={`${value}-stars`}
               type="radio"
+              disabled={isSubmitting}
               checked={review.rating === value}
               onChange={(event) => setReview((current) => ({...current, rating: Number(event.target.value)}))}
             />
@@ -35,6 +67,7 @@ function CommentForm() {
       </div>
       <textarea
         value={review.comment}
+        disabled={isSubmitting}
         onChange={(event) => setReview((current) => ({...current, comment: event.target.value}))}
         className="reviews__textarea form__textarea"
         id="review" name="review"
@@ -47,11 +80,12 @@ function CommentForm() {
         <button
           className="reviews__submit form__submit button"
           type="submit"
-          disabled={!review.rating || review.comment.trim().length < MIN_COMMENT_LENGTH || review.comment.length > MAX_COMMENT_LENGTH}
+          disabled={!canSubmit || isSubmitting}
         >
-          Submit
+          {isSubmitting ? 'Submitting…' : 'Submit'}
         </button>
       </div>
+      {hasError && <p role="alert">Could not submit your review. Please try again.</p>}
     </form>
   );
 }

@@ -1,7 +1,7 @@
 import {combineReducers, createReducer} from '@reduxjs/toolkit';
 import type {Offer} from '@/types/offer';
 import {DEFAULT_CITY} from '@/constants/city';
-import {changeCity, fetchOfferDetails, fetchOffers} from './action';
+import {changeCity, fetchOfferDetails, fetchOffers, submitReview} from './action';
 import type {OfferDetails} from './action';
 import {user} from './user';
 
@@ -49,6 +49,14 @@ const offers = createReducer(initialState, (builder) => {
       if (state.details?.requestId === meta.requestId) {
         state.details.status = 'success';
         state.details.data = payload;
+      }
+    })
+    .addCase(submitReview.fulfilled, (state, {meta, payload}) => {
+      if (state.details?.id === meta.arg.offerId && state.details.data) {
+        const {comments} = state.details.data;
+        if (!comments.some((comment) => comment.id === payload.id)) {
+          comments.unshift(payload);
+        }
       }
     })
     .addCase(fetchOfferDetails.rejected, (state, {meta, payload}) => {

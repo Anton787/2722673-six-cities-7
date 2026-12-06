@@ -47,6 +47,7 @@ function AppRouter() {
             <NotFoundPage />
           }
         />
+        <Route path={AppPath.offerNotFound} element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   );

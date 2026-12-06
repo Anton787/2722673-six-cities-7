@@ -1,8 +1,8 @@
 import {createAction, createAsyncThunk} from '@reduxjs/toolkit';
 import {isAxiosError} from 'axios';
 import type {AxiosInstance} from 'axios';
-import type {DetailedOffer, Offer, Review} from '@/types/offer';
-import {isDetailedOffer, isOffersResponse, isReviewsResponse} from '@/services/offer-validation';
+import type {DetailedOffer, Offer, Review, ReviewInput} from '@/types/offer';
+import {isDetailedOffer, isOffersResponse, isReview, isReviewsResponse} from '@/services/offer-validation';
 
 export const changeCity = createAction<string>('city/change');
 
@@ -26,6 +26,24 @@ export interface OfferDetails {
 }
 
 const NOT_FOUND_STATUS = 404;
+
+type SubmitReviewData = {
+  offerId: string;
+  review: ReviewInput;
+};
+
+export const submitReview = createAsyncThunk<Review, SubmitReviewData, {extra: AxiosInstance}>(
+  'reviews/submit',
+  async ({offerId, review}, {extra: api}) => {
+    const {data} = await api.post<unknown>(`/comments/${encodeURIComponent(offerId)}`, review);
+
+    if (!isReview(data)) {
+      throw new Error('Invalid review response');
+    }
+
+    return data;
+  }
+);
 
 export const fetchOfferDetails = createAsyncThunk<OfferDetails, string, {extra: AxiosInstance; rejectValue: 'not-found'}>(
   'offer/fetchDetails',
