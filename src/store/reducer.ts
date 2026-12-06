@@ -1,13 +1,14 @@
-import {createReducer} from '@reduxjs/toolkit';
+import {combineReducers, createReducer} from '@reduxjs/toolkit';
 import type {Offer} from '@/types/offer';
 import {DEFAULT_CITY} from '@/constants/city';
 import {changeCity, fetchOfferDetails, fetchOffers} from './action';
 import type {OfferDetails} from './action';
+import {user} from './user';
 
 type LoadingStatus = 'loading' | 'success' | 'error';
 type DetailsStatus = LoadingStatus | 'not-found';
 
-interface AppState {
+interface OffersState {
   city: string;
   offers: Offer[];
   offersStatus: LoadingStatus;
@@ -19,14 +20,14 @@ interface AppState {
   } | null;
 }
 
-const initialState: AppState = {
+const initialState: OffersState = {
   city: DEFAULT_CITY,
   offers: [],
   offersStatus: 'loading',
   details: null,
 };
 
-export const reducer = createReducer(initialState, (builder) => {
+const offers = createReducer(initialState, (builder) => {
   builder
     .addCase(changeCity, (state, action) => {
       state.city = action.payload;
@@ -56,3 +57,5 @@ export const reducer = createReducer(initialState, (builder) => {
       }
     });
 });
+
+export const reducer = combineReducers({offers, user});

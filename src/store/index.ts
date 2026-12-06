@@ -1,6 +1,7 @@
 import {configureStore} from '@reduxjs/toolkit';
-import {createApi} from '@/services/api';
+import {createApi, setUnauthorizedHandler} from '@/services/api';
 import {reducer} from './reducer';
+import {resetAuthorization} from './auth-actions';
 
 const api = createApi();
 
@@ -9,6 +10,10 @@ export const store = configureStore({
   middleware: (getDefaultMiddleware) => getDefaultMiddleware({
     thunk: {extraArgument: api},
   }),
+});
+
+setUnauthorizedHandler(api, () => {
+  store.dispatch(resetAuthorization());
 });
 
 export type RootState = ReturnType<typeof store.getState>;

@@ -1,25 +1,67 @@
 import Header from '@components/header/header';
-import {Link} from 'react-router-dom';
+import {Link, Navigate} from 'react-router-dom';
 import {AppPath} from '@router/paths';
+import type {FormEvent} from 'react';
+import Spinner from '@components/spinner/spinner';
+import {useAppDispatch} from '@/hooks/use-app-dispatch';
+import {useAppSelector} from '@/hooks/use-app-selector';
+import {selectAuthorizationStatus, selectIsSigningIn, selectLoginError} from '@/store/selectors';
+import {login} from '@/store/auth-actions';
+import {fetchOffers} from '@/store/action';
+
+const PASSWORD_PATTERN = '(?=.*[a-zA-Z])(?=.*[0-9]).+';
+
 function LoginPage() {
+  const dispatch = useAppDispatch();
+  const status = useAppSelector(selectAuthorizationStatus);
+  const isSubmitting = useAppSelector(selectIsSigningIn);
+  const error = useAppSelector(selectLoginError);
+
+  async function handleLoginSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (isSubmitting) {
+      return;
+    }
+
+    const values = new FormData(event.currentTarget);
+    const email = String(values.get('email') ?? '').trim();
+    const password = String(values.get('password') ?? '');
+
+    const result = await dispatch(login({email, password}));
+
+    if (login.fulfilled.match(result)) {
+      void dispatch(fetchOffers());
+    }
+  }
+
+  if (status === 'unknown') {
+    return <Spinner />;
+  }
+
+  if (status === 'authorized') {
+    return <Navigate to={AppPath.main} replace />;
+  }
+
   return (
     <div className="page page--gray page--login">
-      <Header isAuthorized={false} />
+      <Header />
 
       <main className="page__main page__main--login">
         <div className="page__login-container container">
           <section className="login">
             <h1 className="login__title">Sign in</h1>
-            <form className="login__form form" action="#" method="post">
+            <form className="login__form form" onSubmit={(event) => void handleLoginSubmit(event)} aria-busy={isSubmitting} aria-describedby={error ? 'login-error' : undefined}>
               <div className="login__input-wrapper form__input-wrapper">
-                <label className="visually-hidden">E-mail</label>
-                <input className="login__input form__input" type="email" name="email" placeholder="Email" required />
+                <label className="visually-hidden" htmlFor="login-email">E-mail</label>
+                <input className="login__input form__input" id="login-email" type="email" name="email" autoComplete="email" placeholder="Email" disabled={isSubmitting} required />
               </div>
               <div className="login__input-wrapper form__input-wrapper">
-                <label className="visually-hidden">Password</label>
-                <input className="login__input form__input" type="password" name="password" placeholder="Password" required />
+                <label className="visually-hidden" htmlFor="login-password">Password</label>
+                <input className="login__input form__input" id="login-password" type="password" name="password" autoComplete="current-password" pattern={PASSWORD_PATTERN} title="Use at least one letter and one number" placeholder="Password" disabled={isSubmitting} required />
               </div>
-              <button className="login__submit form__submit button" type="submit">Sign in</button>
+              <button className="login__submit form__submit button" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Signing in…' : 'Sign in'}</button>
+              {error && <p id="login-error" role="alert">{error}</p>}
             </form>
           </section>
           <section className="locations locations--login locations--current">
