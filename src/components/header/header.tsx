@@ -1,16 +1,13 @@
 import {useAppDispatch} from '@/hooks/use-app-dispatch';
 import {useAppSelector} from '@/hooks/use-app-selector';
-import {selectAuthorizationStatus, selectIsSigningOut, selectLogoutError, selectUser} from '@/store/selectors';
+import {selectAuthorizationStatus, selectFavoritesCount, selectIsSigningOut, selectLogoutError, selectUser} from '@/store/selectors';
 import {logout} from '@/store/auth-actions';
 import {fetchOffers} from '@/store/action';
 import {Link} from 'react-router-dom';
 import {AppPath} from '@router/paths';
 
-type HeaderProps = {
-  favoritesCount?: number;
-};
-
-function Header({favoritesCount = 0}: HeaderProps) {
+function Header() {
+  const favoritesCount = useAppSelector(selectFavoritesCount);
   const dispatch = useAppDispatch();
   const status = useAppSelector(selectAuthorizationStatus);
   const user = useAppSelector(selectUser);

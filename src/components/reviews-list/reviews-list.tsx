@@ -1,3 +1,4 @@
+import {memo} from 'react';
 import type {Review} from '@/types/offer';
 import ReviewItem from '@components/review-item/review-item';
 import {MAX_REVIEWS_COUNT} from '@/constants/review';
@@ -6,7 +7,7 @@ type ReviewsListProps = {
   reviews: Review[];
 };
 
-function ReviewsList({reviews}: ReviewsListProps) {
+const ReviewsList = memo(({reviews}: ReviewsListProps) => {
   const displayedReviews = [...reviews]
     .sort((first, second) => Date.parse(second.date) - Date.parse(first.date))
     .slice(0, MAX_REVIEWS_COUNT);
@@ -19,6 +20,8 @@ function ReviewsList({reviews}: ReviewsListProps) {
       </ul>
     </>
   );
-}
+});
+
+ReviewsList.displayName = 'ReviewsList';
 
 export default ReviewsList;

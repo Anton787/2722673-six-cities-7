@@ -1,4 +1,5 @@
 import {createSelector} from '@reduxjs/toolkit';
+import {MAX_NEARBY_OFFERS_COUNT} from '@/constants/offer';
 import type {RootState} from './index';
 
 export const selectCity = (state: RootState) => state.offers.city;
@@ -10,11 +11,26 @@ export const selectCityOffers = createSelector(
 );
 
 export const selectOffersStatus = (state: RootState) => state.offers.offersStatus;
-export const selectOfferDetails = (state: RootState) => state.offers.details;
+export const selectOfferDetails = (state: RootState) => state.offer.details;
+
+export const selectDisplayedNearbyOffers = createSelector(
+  [
+    (state: RootState) => state.offer.details?.data?.nearbyOffers,
+    (state: RootState) => state.offer.details?.id,
+  ],
+  (nearbyOffers, id) => (nearbyOffers ?? [])
+    .filter((offer) => offer.id !== id)
+    .slice(0, MAX_NEARBY_OFFERS_COUNT)
+);
 
 export const selectFavoriteOffers = createSelector(
   [selectOffers],
   (offers) => offers.filter((offer) => offer.isFavorite)
+);
+
+export const selectFavoritesCount = createSelector(
+  [selectFavoriteOffers],
+  (favorites) => favorites.length
 );
 
 export const selectAuthorizationStatus = (state: RootState) => state.user.authorizationStatus;

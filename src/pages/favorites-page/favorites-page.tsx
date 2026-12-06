@@ -2,16 +2,15 @@ import Header from '@components/header/header';
 import {Link} from 'react-router-dom';
 import {AppPath} from '@router/paths';
 import OffersList from '@components/offers-list/offers-list';
-import {Offer} from '@/types/offer';
+import {useAppSelector} from '@/hooks/use-app-selector';
+import {selectFavoriteOffers} from '@/store/selectors';
 
-type FavoritesPageProps = { offers: Offer[] };
-
-function FavoritesPage({offers}: FavoritesPageProps) {
-  const favoritesCount = offers.length;
+function FavoritesPage() {
+  const offers = useAppSelector(selectFavoriteOffers);
   const cities = [...new Set(offers.map((offer) => offer.city.name))];
   return (
     <div className="page">
-      <Header favoritesCount={favoritesCount} />
+      <Header />
 
       <main className="page__main page__main--favorites">
         <div className="page__favorites-container container">
