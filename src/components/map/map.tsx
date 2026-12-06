@@ -24,9 +24,11 @@ const CURRENT_OFFER_ICON = new Icon({
   iconAnchor: [13, 39],
 });
 
-function Map({city, offers, currentOffer, activeOfferId, variant = 'cities'}: MapProps) {
+function OffersMap({city, offers, currentOffer, activeOfferId, variant = 'cities'}: MapProps) {
   const mapRef = useRef<HTMLElement | null>(null);
   const map = useMap(mapRef, city);
+  const offerMarkers = useRef(new Map<string, Marker>());
+  const highlightedMarker = useRef<Marker | null>(null);
 
   useEffect(() => {
     if (!map) {
@@ -36,10 +38,11 @@ function Map({city, offers, currentOffer, activeOfferId, variant = 'cities'}: Ma
     const markersLayer = layerGroup().addTo(map);
 
     offers.forEach((offer) => {
-      new Marker([offer.location.latitude, offer.location.longitude], {
-        icon: variant === 'cities' && offer.id === activeOfferId ? CURRENT_OFFER_ICON : OFFER_ICON,
+      const marker = new Marker([offer.location.latitude, offer.location.longitude], {
+        icon: OFFER_ICON,
         title: offer.title,
       }).addTo(markersLayer);
+      offerMarkers.current.set(offer.id, marker);
     });
 
     if (currentOffer) {
@@ -49,12 +52,28 @@ function Map({city, offers, currentOffer, activeOfferId, variant = 'cities'}: Ma
       }).addTo(markersLayer);
     }
 
+    const markers = offerMarkers.current;
+
     return () => {
+      markers.clear();
+      highlightedMarker.current = null;
       map.removeLayer(markersLayer);
     };
+  }, [map, offers, currentOffer]);
+
+  useEffect(() => {
+    const nextMarker = variant === 'cities' && activeOfferId
+      ? offerMarkers.current.get(activeOfferId) ?? null
+      : null;
+
+    if (highlightedMarker.current !== nextMarker) {
+      highlightedMarker.current?.setIcon(OFFER_ICON);
+      nextMarker?.setIcon(CURRENT_OFFER_ICON);
+      highlightedMarker.current = nextMarker;
+    }
   }, [map, offers, currentOffer, activeOfferId, variant]);
 
   return <section className={`${variant}__map map`} ref={mapRef} aria-label={`Rental offers in ${city.name}`} />;
 }
 
-export default Map;
+export default OffersMap;

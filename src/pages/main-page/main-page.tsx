@@ -1,5 +1,5 @@
 import Spinner from '@components/spinner/spinner';
-import {useState} from 'react';
+import {useMemo, useState} from 'react';
 import {SortType} from '@/constants/sorting';
 import {sortOffers} from '@/utils/sort-offers';
 import SortingOptions from '@components/sorting-options/sorting-options';
@@ -13,18 +13,14 @@ import Header from '@components/header/header';
 import OffersList from '@components/offers-list/offers-list';
 import Map from '@components/map/map';
 
-type MainPageProps = {
-  favoritesCount: number;
-};
-
-function MainPage({favoritesCount}: MainPageProps) {
+function MainPage() {
   const dispatch = useAppDispatch();
   const offersStatus = useAppSelector(selectOffersStatus);
   const city = useAppSelector(selectCity);
   const offers = useAppSelector(selectCityOffers);
   const [sorting, setSorting] = useState(SortType.Popular);
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
-  const sortedOffers = sortOffers(offers, sorting);
+  const sortedOffers = useMemo(() => sortOffers(offers, sorting), [offers, sorting]);
   const hasOffers = offers.length > 0;
 
   function handleCityChange(selectedCity: string) {
@@ -59,7 +55,7 @@ function MainPage({favoritesCount}: MainPageProps) {
 
   return (
     <div className="page page--gray page--main">
-      <Header favoritesCount={favoritesCount} />
+      <Header />
 
       <main className={`page__main page__main--index${hasOffers ? '' : ' page__main--index-empty'}`}>
         <h1 className="visually-hidden">Cities</h1>

@@ -1,3 +1,4 @@
+import {memo} from 'react';
 import OfferCard from '@components/offer-card/offer-card';
 import {Offer} from '@/types/offer';
 
@@ -7,7 +8,7 @@ type OffersListProps = {
   onActiveOfferChange?: (id: string | null) => void;
 };
 
-function OffersList({offers, variant = 'cities', onActiveOfferChange}: OffersListProps) {
+const OffersList = memo(({offers, variant = 'cities', onActiveOfferChange}: OffersListProps) => {
   const listClassName = variant === 'favorites' ? 'favorites__places' : `${variant}__list places__list`;
 
   return (
@@ -19,6 +20,8 @@ function OffersList({offers, variant = 'cities', onActiveOfferChange}: OffersLis
       ))}
     </div>
   );
-}
+});
+
+OffersList.displayName = 'OffersList';
 
 export default OffersList;

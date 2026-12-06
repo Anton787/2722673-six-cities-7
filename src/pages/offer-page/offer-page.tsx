@@ -2,7 +2,7 @@ import {useEffect} from 'react';
 import {useAppDispatch} from '@/hooks/use-app-dispatch';
 import {useAppSelector} from '@/hooks/use-app-selector';
 import {fetchOfferDetails} from '@/store/action';
-import {selectAuthorizationStatus, selectOfferDetails} from '@/store/selectors';
+import {selectAuthorizationStatus, selectDisplayedNearbyOffers, selectOfferDetails} from '@/store/selectors';
 import Spinner from '@components/spinner/spinner';
 import ReviewsList from '@components/reviews-list/reviews-list';
 import Map from '@components/map/map';
@@ -12,16 +12,12 @@ import {AppPath} from '@router/paths';
 import CommentForm from '@components/comment-form/comment-form';
 import OffersList from '@components/offers-list/offers-list';
 import NotFoundPage from '@pages/not-found-page/not-found-page';
-import {MAX_NEARBY_OFFERS_COUNT} from '@/constants/offer';
 
-type OfferPageProps = {
-  favoritesCount: number;
-};
-
-function OfferPage({favoritesCount}: OfferPageProps) {
+function OfferPage() {
   const {id} = useParams();
   const dispatch = useAppDispatch();
   const details = useAppSelector(selectOfferDetails);
+  const displayedNearbyOffers = useAppSelector(selectDisplayedNearbyOffers);
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
 
   useEffect(() => {
@@ -47,14 +43,11 @@ function OfferPage({favoritesCount}: OfferPageProps) {
     return <main className="container"><p role="alert">Could not load the rental offer.</p></main>;
   }
 
-  const {offer, nearbyOffers, comments: offerComments} = details.data;
-  const displayedNearbyOffers = nearbyOffers
-    .filter((item) => item.id !== offer.id)
-    .slice(0, MAX_NEARBY_OFFERS_COUNT);
+  const {offer, comments: offerComments} = details.data;
 
   return (
     <div className="page">
-      <Header favoritesCount={favoritesCount} />
+      <Header />
 
       <main className="page__main page__main--offer">
         <section className="offer">
