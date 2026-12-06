@@ -8,6 +8,7 @@ type MapProps = {
   city: City;
   offers: Offer[];
   currentOffer?: BaseOffer;
+  activeOfferId?: string | null;
   variant?: 'cities' | 'offer';
 };
 
@@ -23,7 +24,7 @@ const CURRENT_OFFER_ICON = new Icon({
   iconAnchor: [13, 39],
 });
 
-function Map({city, offers, currentOffer, variant = 'cities'}: MapProps) {
+function Map({city, offers, currentOffer, activeOfferId, variant = 'cities'}: MapProps) {
   const mapRef = useRef<HTMLElement | null>(null);
   const map = useMap(mapRef, city);
 
@@ -36,7 +37,7 @@ function Map({city, offers, currentOffer, variant = 'cities'}: MapProps) {
 
     offers.forEach((offer) => {
       new Marker([offer.location.latitude, offer.location.longitude], {
-        icon: OFFER_ICON,
+        icon: variant === 'cities' && offer.id === activeOfferId ? CURRENT_OFFER_ICON : OFFER_ICON,
         title: offer.title,
       }).addTo(markersLayer);
     });
@@ -51,7 +52,7 @@ function Map({city, offers, currentOffer, variant = 'cities'}: MapProps) {
     return () => {
       map.removeLayer(markersLayer);
     };
-  }, [map, offers, currentOffer]);
+  }, [map, offers, currentOffer, activeOfferId, variant]);
 
   return <section className={`${variant}__map map`} ref={mapRef} aria-label={`Rental offers in ${city.name}`} />;
 }
