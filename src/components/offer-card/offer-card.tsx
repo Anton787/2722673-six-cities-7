@@ -11,11 +11,20 @@ type OfferCardProps = {
 function OfferCard({offer, variant = 'cities', onActiveOfferChange}: OfferCardProps) {
   const offerPath = generatePath(AppPath.offer, {id: offer.id});
   const isCompact = variant === 'favorites';
+
+  function handleCardMouseEnter() {
+    onActiveOfferChange?.(offer.id);
+  }
+
+  function handleCardMouseLeave() {
+    onActiveOfferChange?.(null);
+  }
+
   return (
     <article
       className={`${variant}__card place-card`}
-      onMouseEnter={() => onActiveOfferChange?.(offer.id)}
-      onMouseLeave={() => onActiveOfferChange?.(null)}
+      onMouseEnter={handleCardMouseEnter}
+      onMouseLeave={handleCardMouseLeave}
     >
       {offer.isPremium && <div className="place-card__mark"><span>Premium</span></div>}
       <div className={`${variant}__image-wrapper place-card__image-wrapper`}>
