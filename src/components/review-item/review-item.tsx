@@ -1,3 +1,4 @@
+import {getRatingWidth} from '@/utils/get-rating-width';
 import type {Review} from '@/types/offer';
 
 type ReviewItemProps = {
@@ -16,7 +17,7 @@ function ReviewItem({review}: ReviewItemProps) {
       <div className="reviews__info">
         <div className="reviews__rating rating">
           <div className="reviews__stars rating__stars">
-            <span style={{width: `${Math.round(review.rating) * 20}%`}}></span>
+            <span style={{width: getRatingWidth(review.rating)}}></span>
             <span className="visually-hidden">Rating</span>
           </div>
         </div>

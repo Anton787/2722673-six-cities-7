@@ -3,7 +3,7 @@ import {useNavigate} from 'react-router-dom';
 import {AppPath} from '@router/paths';
 import {useAppDispatch} from '@/hooks/use-app-dispatch';
 import {useAppSelector} from '@/hooks/use-app-selector';
-import {changeFavorite, fetchFavorites} from '@/store/favorite-actions';
+import {changeFavorite} from '@/store/favorite-actions';
 import {selectAuthorizationStatus, selectFavoriteChange, selectFavoriteIds, selectFavoritesStatus} from '@/store/selectors';
 
 type FavoriteButtonProps = {
@@ -28,12 +28,7 @@ function FavoriteButton({offerId, variant}: FavoriteButtonProps) {
 
   function handleFavoriteClick() {
     if (authorization !== 'authorized') {
-      navigate(AppPath.login);
-      return;
-    }
-
-    if (favoritesStatus !== 'success') {
-      void dispatch(fetchFavorites());
+      navigate(AppPath.Login);
       return;
     }
 
@@ -55,7 +50,7 @@ function FavoriteButton({offerId, variant}: FavoriteButtonProps) {
         className={`${className}${isFavorite ? ` ${className}--active` : ''} button`}
         type="button"
         aria-pressed={isFavorite}
-        disabled={authorization === 'unknown' || favoritesStatus === 'loading' || changeStatus === 'loading'}
+        disabled={authorization === 'unknown' || (authorization === 'authorized' && favoritesStatus !== 'success') || changeStatus === 'loading'}
         onClick={handleFavoriteClick}
       >
         <svg className={`${variant}__bookmark-icon`} width={isOffer ? 31 : 18} height={isOffer ? 33 : 19}>

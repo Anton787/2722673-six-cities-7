@@ -5,7 +5,7 @@ import {isOffer, isOffersResponse} from '@/services/offer-validation';
 import type {RootState} from './index';
 
 const FAVORITES_PATH = '/favorite';
-const FavoriteStatus = {add: 1, remove: 0} as const;
+const FavoriteStatus = {Add: 1, Remove: 0} as const;
 
 type FavoriteRequest = {
   offerId: string;
@@ -27,7 +27,8 @@ export const fetchFavorites = createAsyncThunk<Offer[], void, FavoriteThunkConfi
   {
     condition: (_, {getState}) => {
       const {user, favorites} = getState();
-      return user.authorizationStatus === 'authorized' && favorites.status !== 'loading';
+      return user.authorizationStatus === 'authorized' && favorites.status !== 'loading'
+        && !Object.values(favorites.changes).some((change) => change?.status === 'loading');
     },
   }
 );
@@ -35,7 +36,7 @@ export const fetchFavorites = createAsyncThunk<Offer[], void, FavoriteThunkConfi
 export const changeFavorite = createAsyncThunk<Offer, FavoriteRequest, FavoriteThunkConfig>(
   'favorites/change',
   async ({offerId, isFavorite}, {extra: api, signal}) => {
-    const status = isFavorite ? FavoriteStatus.add : FavoriteStatus.remove;
+    const status = isFavorite ? FavoriteStatus.Add : FavoriteStatus.Remove;
     const {data} = await api.post<unknown>(`${FAVORITES_PATH}/${encodeURIComponent(offerId)}/${status}`, undefined, {signal});
 
     if (!isOffer(data) || data.id !== offerId || data.isFavorite !== isFavorite) {

@@ -23,6 +23,8 @@ export interface OfferDetails {
   offer: DetailedOffer;
   nearbyOffers: Offer[];
   comments: Review[];
+  commentsUnavailable: boolean;
+  nearbyUnavailable: boolean;
 }
 
 const NOT_FOUND_STATUS = 404;
@@ -50,31 +52,35 @@ export const fetchOfferDetails = createAsyncThunk<OfferDetails, string, {extra: 
   async (id, {extra: api, signal, rejectWithValue}) => {
     const offerId = encodeURIComponent(id);
 
-    try {
-      const [{data: offer}, {data: nearbyOffers}, {data: comments}] = await Promise.all([
-        api.get<unknown>(`/offers/${offerId}`, {signal}),
-        api.get<unknown>(`/offers/${offerId}/nearby`, {signal}),
-        api.get<unknown>(`/comments/${offerId}`, {signal}),
-      ]);
+    const [main, nearby, reviews] = await Promise.allSettled([
+      api.get<unknown>(`/offers/${offerId}`, {signal}),
+      api.get<unknown>(`/offers/${offerId}/nearby`, {signal}),
+      api.get<unknown>(`/comments/${offerId}`, {signal}),
+    ]);
 
-      if (!isDetailedOffer(offer) || offer.id !== id) {
-        throw new Error('Invalid offer details response');
-      }
-
-      if (!isOffersResponse(nearbyOffers)) {
-        throw new Error('Invalid nearby offers response');
-      }
-
-      if (!isReviewsResponse(comments)) {
-        throw new Error('Invalid reviews response');
-      }
-
-      return {offer, nearbyOffers, comments};
-    } catch (error) {
-      if (isAxiosError(error) && error.response?.status === NOT_FOUND_STATUS) {
+    if (main.status === 'rejected') {
+      if (isAxiosError(main.reason) && main.reason.response?.status === NOT_FOUND_STATUS) {
         return rejectWithValue('not-found');
       }
-      throw error;
+      throw main.reason;
     }
+
+    const offer = main.value.data;
+    if (!isDetailedOffer(offer) || offer.id !== id) {
+      throw new Error('Invalid offer details response');
+    }
+
+    const nearbyOffers = nearby.status === 'fulfilled' ? nearby.value.data : null;
+    const comments = reviews.status === 'fulfilled' ? reviews.value.data : null;
+    const hasNearby = isOffersResponse(nearbyOffers);
+    const hasComments = isReviewsResponse(comments);
+
+    return {
+      offer,
+      nearbyOffers: hasNearby ? nearbyOffers : [],
+      comments: hasComments ? comments : [],
+      nearbyUnavailable: !hasNearby,
+      commentsUnavailable: !hasComments,
+    };
   }
 );

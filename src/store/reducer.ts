@@ -12,27 +12,38 @@ interface OffersState {
   city: string;
   offers: Offer[];
   offersStatus: LoadingStatus;
+  requestId: string | null;
 }
 
-const initialState: OffersState = {
+const INITIAL_STATE: OffersState = {
   city: DEFAULT_CITY,
+  requestId: null,
   offers: [],
   offersStatus: 'loading',
 };
 
-const offers = createReducer(initialState, (builder) => {
+const offers = createReducer(INITIAL_STATE, (builder) => {
   builder
     .addCase(changeCity, (state, action) => {
       state.city = action.payload;
     })
-    .addCase(fetchOffers.pending, (state) => {
+    .addCase(fetchOffers.pending, (state, {meta}) => {
+      state.requestId = meta.requestId;
       state.offersStatus = 'loading';
     })
     .addCase(fetchOffers.fulfilled, (state, action) => {
+      if (state.requestId !== action.meta.requestId) {
+        return;
+      }
+      state.requestId = null;
       state.offers = action.payload;
       state.offersStatus = 'success';
     })
-    .addCase(fetchOffers.rejected, (state) => {
+    .addCase(fetchOffers.rejected, (state, {meta}) => {
+      if (state.requestId !== meta.requestId) {
+        return;
+      }
+      state.requestId = null;
       state.offersStatus = 'error';
     });
 });

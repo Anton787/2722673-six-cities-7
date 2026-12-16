@@ -1,3 +1,4 @@
+import {getRatingWidth} from '@/utils/get-rating-width';
 import FavoriteButton from '@components/favorite-button/favorite-button';
 import {generatePath, Link} from 'react-router-dom';
 import {AppPath} from '@router/paths';
@@ -10,7 +11,7 @@ type OfferCardProps = {
 };
 
 function OfferCard({offer, variant = 'cities', onActiveOfferChange}: OfferCardProps) {
-  const offerPath = generatePath(AppPath.offer, {id: offer.id});
+  const offerPath = generatePath(AppPath.Offer, {id: offer.id});
   const isCompact = variant === 'favorites';
 
   function handleCardMouseEnter() {
@@ -43,7 +44,7 @@ function OfferCard({offer, variant = 'cities', onActiveOfferChange}: OfferCardPr
         </div>
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">
-            <span style={{width: `${Math.round(offer.rating) * 20}%`}}></span>
+            <span style={{width: getRatingWidth(offer.rating)}}></span>
             <span className="visually-hidden">Rating</span>
           </div>
         </div>

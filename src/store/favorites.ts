@@ -12,17 +12,17 @@ interface FavoritesState {
   changes: Partial<Record<string, {requestId: string; status: 'loading' | 'error'}>>;
 }
 
-const initialState: FavoritesState = {
+const INITIAL_STATE: FavoritesState = {
   offers: [],
   status: 'idle',
   requestId: null,
   changes: {},
 };
 
-export const favorites = createReducer(initialState, (builder) => {
+export const favorites = createReducer(INITIAL_STATE, (builder) => {
   builder
-    .addCase(resetAuthorization, () => initialState)
-    .addCase(logout.fulfilled, (state, {payload}) => payload ? initialState : state)
+    .addCase(resetAuthorization, () => INITIAL_STATE)
+    .addCase(logout.fulfilled, (state, {payload}) => payload ? INITIAL_STATE : state)
     .addCase(fetchFavorites.pending, (state, {meta}) => {
       state.status = 'loading';
       state.requestId = meta.requestId;
@@ -30,6 +30,7 @@ export const favorites = createReducer(initialState, (builder) => {
     .addCase(fetchFavorites.fulfilled, (state, {meta, payload}) => {
       if (state.requestId === meta.requestId) {
         state.offers = payload;
+        state.changes = {};
         state.status = 'success';
         state.requestId = null;
       }
@@ -58,14 +59,13 @@ export const favorites = createReducer(initialState, (builder) => {
         state.offers.splice(index, 1);
       }
 
-      state.status = 'success';
-      state.requestId = null;
       delete state.changes[payload.id];
     })
     .addCase(changeFavorite.rejected, (state, {meta}) => {
       const change = state.changes[meta.arg.offerId];
       if (change?.requestId === meta.requestId) {
         change.status = 'error';
+        state.status = 'idle';
       }
     });
 });

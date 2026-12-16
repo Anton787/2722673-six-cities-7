@@ -44,3 +44,8 @@ export const selectIsSigningIn = (state: RootState) => state.user.isSigningIn;
 export const selectIsSigningOut = (state: RootState) => state.user.isSigningOut;
 export const selectLoginError = (state: RootState) => state.user.loginError;
 export const selectLogoutError = (state: RootState) => state.user.logoutError;
+
+export const selectSessionError = (state: RootState) => state.user.sessionError;
+export const selectShouldFetchFavorites = (state: RootState) =>
+  state.user.authorizationStatus === 'authorized' && state.favorites.status === 'idle'
+  && !Object.values(state.favorites.changes).some((change) => change?.status === 'loading');

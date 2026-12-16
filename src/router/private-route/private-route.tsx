@@ -1,3 +1,4 @@
+import Page from '@components/page/page';
 import {Navigate} from 'react-router-dom';
 import {AppPath} from '@router/paths';
 import Spinner from '@components/spinner/spinner';
@@ -12,10 +13,10 @@ function PrivateRoute({children}: PrivateRouteProps) {
   const status = useAppSelector(selectAuthorizationStatus);
 
   if (status === 'unknown') {
-    return <Spinner />;
+    return <Page><Spinner /></Page>;
   }
 
-  return status === 'authorized' ? children : <Navigate to={AppPath.login} replace />;
+  return status === 'authorized' ? children : <Navigate to={AppPath.Login} replace />;
 }
 
 export default PrivateRoute;

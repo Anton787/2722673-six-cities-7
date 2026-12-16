@@ -1,8 +1,8 @@
 export const AppPath = {
-  main: '/',
-  login: '/login',
-  favorites: '/favorites',
-  offer: '/offer/:id',
-  offerNotFound: '/404',
-  notFound: '*',
+  Main: '/',
+  Login: '/login',
+  Favorites: '/favorites',
+  Offer: '/offer/:id',
+  OfferNotFound: '/404',
+  NotFound: '*',
 } as const;

@@ -32,11 +32,18 @@ function readAuthInfo(data: unknown): User & {token: string} {
 
 export const checkAuth = createAsyncThunk<User, void, AuthThunkConfig>(
   'auth/check',
-  async (_, {extra: api}) => {
-    const {data} = await api.get<unknown>(LOGIN_PATH);
-    const {token, ...user} = readAuthInfo(data);
-    saveToken(token);
-    return user;
+  async (_, {extra: api, rejectWithValue}) => {
+    try {
+      const {data} = await api.get<unknown>(LOGIN_PATH);
+      const {token, ...user} = readAuthInfo(data);
+      saveToken(token);
+      return user;
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === StatusCodes.UNAUTHORIZED) {
+        throw error;
+      }
+      return rejectWithValue('Could not check your session. Please try again.');
+    }
   }
 );
 

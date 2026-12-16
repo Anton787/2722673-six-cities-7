@@ -1,3 +1,6 @@
+import {getRatingWidth} from '@/utils/get-rating-width';
+import {MAX_OFFER_IMAGES_COUNT} from '@/constants/offer';
+import Page from '@components/page/page';
 import FavoriteButton from '@components/favorite-button/favorite-button';
 import {useEffect} from 'react';
 import {useAppDispatch} from '@/hooks/use-app-dispatch';
@@ -7,7 +10,6 @@ import {selectAuthorizationStatus, selectDisplayedNearbyOffers, selectOfferDetai
 import Spinner from '@components/spinner/spinner';
 import ReviewsList from '@components/reviews-list/reviews-list';
 import Map from '@components/map/map';
-import Header from '@components/header/header';
 import {Navigate, useParams} from 'react-router-dom';
 import {AppPath} from '@router/paths';
 import CommentForm from '@components/comment-form/comment-form';
@@ -33,28 +35,26 @@ function OfferPage() {
   }
 
   if (!details || details.id !== id || details.status === 'loading') {
-    return <Spinner />;
+    return <Page><Spinner /></Page>;
   }
 
   if (details.status === 'not-found') {
-    return <Navigate to={AppPath.offerNotFound} replace />;
+    return <Navigate to={AppPath.OfferNotFound} replace />;
   }
 
   if (!details.data) {
-    return <main className="container"><p role="alert">Could not load the rental offer.</p></main>;
+    return <Page><main className="container"><p role="alert">Could not load the rental offer.</p></main></Page>;
   }
 
   const {offer, comments: offerComments} = details.data;
 
   return (
-    <div className="page">
-      <Header />
-
+    <Page className="page">
       <main className="page__main page__main--offer">
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              {offer.images.map((image) => (
+              {offer.images.slice(0, MAX_OFFER_IMAGES_COUNT).map((image) => (
                 <div className="offer__image-wrapper" key={image}>
                   <img className="offer__image" src={image} alt={offer.title} />
                 </div>
@@ -72,7 +72,7 @@ function OfferPage() {
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">
-                  <span style={{width: `${Math.round(offer.rating) * 20}%`}}></span>
+                  <span style={{width: getRatingWidth(offer.rating)}}></span>
                   <span className="visually-hidden">Rating</span>
                 </div>
                 <span className="offer__rating-value rating__value">{offer.rating}</span>
@@ -82,10 +82,10 @@ function OfferPage() {
                   {offer.type.charAt(0).toUpperCase() + offer.type.slice(1)}
                 </li>
                 <li className="offer__feature offer__feature--bedrooms">
-                  {offer.bedrooms} Bedrooms
+                  {offer.bedrooms} {offer.bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}
                 </li>
                 <li className="offer__feature offer__feature--adults">
-                  Max {offer.maxAdults} adults
+                  Max {offer.maxAdults} {offer.maxAdults === 1 ? 'adult' : 'adults'}
                 </li>
               </ul>
               <div className="offer__price">
@@ -110,7 +110,8 @@ function OfferPage() {
                 <div className="offer__description"><p className="offer__text">{offer.description}</p></div>
               </div>
               <section className="offer__reviews reviews">
-                <ReviewsList reviews={offerComments} />
+                {details.data.commentsUnavailable && <p role="alert">Could not load reviews.</p>}
+                {(!details.data.commentsUnavailable || offerComments.length > 0) && <ReviewsList reviews={offerComments} />}
                 {authorizationStatus === 'authorized' && <CommentForm key={offer.id} offerId={offer.id} />}
               </section>
             </div>
@@ -120,11 +121,12 @@ function OfferPage() {
         <div className="container">
           <section className="near-places places">
             <h2 className="near-places__title">Other places in the neighbourhood</h2>
+            {details.data.nearbyUnavailable && <p role="alert">Could not load nearby offers.</p>}
             <OffersList offers={displayedNearbyOffers} variant="near-places" />
           </section>
         </div>
       </main>
-    </div>
+    </Page>
   );
 }
 
