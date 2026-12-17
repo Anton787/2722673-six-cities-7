@@ -13,9 +13,9 @@ interface OfferState {
   } | null;
 }
 
-const initialState: OfferState = {details: null};
+const INITIAL_STATE: OfferState = {details: null};
 
-export const offer = createReducer(initialState, (builder) => {
+export const offer = createReducer(INITIAL_STATE, (builder) => {
   builder
     .addCase(fetchOfferDetails.pending, (state, {meta}) => {
       state.details = {id: meta.arg, requestId: meta.requestId, status: 'loading', data: null};

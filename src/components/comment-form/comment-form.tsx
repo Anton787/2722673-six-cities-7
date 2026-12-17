@@ -1,9 +1,9 @@
 import {Fragment, useState} from 'react';
-import type {FormEvent} from 'react';
-import type {ReviewInput} from '@/types/offer';
+import type {ChangeEvent, FormEvent} from 'react';
 import {MAX_COMMENT_LENGTH, MIN_COMMENT_LENGTH, REVIEW_RATINGS} from '@/constants/review';
 import {useAppDispatch} from '@/hooks/use-app-dispatch';
 import {submitReview} from '@/store/action';
+import type {ReviewInput} from '@/types/offer';
 
 type CommentFormProps = {
   offerId: string;
@@ -21,7 +21,17 @@ function CommentForm({offerId}: CommentFormProps) {
     && comment.length >= MIN_COMMENT_LENGTH
     && review.comment.length <= MAX_COMMENT_LENGTH;
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleRatingChange(event: ChangeEvent<HTMLInputElement>) {
+    const rating = Number(event.target.value);
+    setReview((current) => ({...current, rating}));
+  }
+
+  function handleCommentChange(event: ChangeEvent<HTMLTextAreaElement>) {
+    const {value} = event.target;
+    setReview((current) => ({...current, comment: value}));
+  }
+
+  async function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!canSubmit || isSubmitting) {
@@ -42,7 +52,7 @@ function CommentForm({offerId}: CommentFormProps) {
   }
 
   return (
-    <form className="reviews__form form" onSubmit={(event) => void handleSubmit(event)} aria-busy={isSubmitting}>
+    <form className="reviews__form form" onSubmit={(event) => void handleFormSubmit(event)} aria-busy={isSubmitting}>
       <label className="reviews__label form__label" htmlFor="review">Your review</label>
       <div className="reviews__rating-form form__rating">
         {REVIEW_RATINGS.map(({value, title}) => (
@@ -55,7 +65,7 @@ function CommentForm({offerId}: CommentFormProps) {
               type="radio"
               disabled={isSubmitting}
               checked={review.rating === value}
-              onChange={(event) => setReview((current) => ({...current, rating: Number(event.target.value)}))}
+              onChange={handleRatingChange}
             />
             <label htmlFor={`${value}-stars`} className="reviews__rating-label form__rating-label" title={title}>
               <svg className="form__star-image" width="37" height="33">
@@ -68,14 +78,16 @@ function CommentForm({offerId}: CommentFormProps) {
       <textarea
         value={review.comment}
         disabled={isSubmitting}
-        onChange={(event) => setReview((current) => ({...current, comment: event.target.value}))}
+        onChange={handleCommentChange}
         className="reviews__textarea form__textarea"
-        id="review" name="review"
+        id="review"
+        name="review"
         placeholder="Tell how was your stay, what you like and what can be improved"
       />
       <div className="reviews__button-wrapper">
         <p className="reviews__help">
-          To submit review please make sure to set <span className="reviews__star">rating</span> and describe your stay with at least <b className="reviews__text-amount">{MIN_COMMENT_LENGTH} characters</b>.
+          To submit review please make sure to set <span className="reviews__star">rating</span> and describe your stay with at least{' '}
+          <b className="reviews__text-amount">{MIN_COMMENT_LENGTH} characters</b>.
         </p>
         <button
           className="reviews__submit form__submit button"

@@ -1,11 +1,13 @@
-import {createAsyncThunk} from '@reduxjs/toolkit';
+import {createAction, createAsyncThunk} from '@reduxjs/toolkit';
 import type {AxiosInstance} from 'axios';
-import type {Offer} from '@/types/offer';
+import {ApiRoute} from '@/constants/api';
 import {isOffer, isOffersResponse} from '@/services/offer-validation';
-import type {RootState} from './index';
+import {selectHasPendingFavorites} from './selectors';
+import type {Offer} from '@/types/offer';
+import type {AppDispatch, RootState} from './index';
 
-const FAVORITES_PATH = '/favorite';
-const FavoriteStatus = {add: 1, remove: 0} as const;
+const FAVORITE_DEBOUNCE_MS = 300;
+const FavoriteStatus = {Add: 1, Remove: 0} as const;
 
 type FavoriteRequest = {
   offerId: string;
@@ -14,10 +16,13 @@ type FavoriteRequest = {
 
 type FavoriteThunkConfig = {extra: AxiosInstance; state: RootState};
 
+export const queueFavorite = createAction<FavoriteRequest>('favorites/queue');
+export const cancelFavorite = createAction<string>('favorites/cancel');
+
 export const fetchFavorites = createAsyncThunk<Offer[], void, FavoriteThunkConfig>(
   'favorites/fetch',
   async (_, {extra: api, signal}) => {
-    const {data} = await api.get<unknown>(FAVORITES_PATH, {signal});
+    const {data} = await api.get<unknown>(ApiRoute.Favorites, {signal});
     if (!isOffersResponse(data)) {
       throw new Error('Invalid favorites response');
     }
@@ -26,8 +31,10 @@ export const fetchFavorites = createAsyncThunk<Offer[], void, FavoriteThunkConfi
   },
   {
     condition: (_, {getState}) => {
-      const {user, favorites} = getState();
-      return user.authorizationStatus === 'authorized' && favorites.status !== 'loading';
+      const state = getState();
+      const {user, favorites} = state;
+      return user.authorizationStatus === 'authorized' && favorites.status !== 'loading'
+        && !selectHasPendingFavorites(state);
     },
   }
 );
@@ -35,8 +42,8 @@ export const fetchFavorites = createAsyncThunk<Offer[], void, FavoriteThunkConfi
 export const changeFavorite = createAsyncThunk<Offer, FavoriteRequest, FavoriteThunkConfig>(
   'favorites/change',
   async ({offerId, isFavorite}, {extra: api, signal}) => {
-    const status = isFavorite ? FavoriteStatus.add : FavoriteStatus.remove;
-    const {data} = await api.post<unknown>(`${FAVORITES_PATH}/${encodeURIComponent(offerId)}/${status}`, undefined, {signal});
+    const status = isFavorite ? FavoriteStatus.Add : FavoriteStatus.Remove;
+    const {data} = await api.post<unknown>(`${ApiRoute.Favorites}/${encodeURIComponent(offerId)}/${status}`, undefined, {signal});
 
     if (!isOffer(data) || data.id !== offerId || data.isFavorite !== isFavorite) {
       throw new Error('Invalid favorite response');
@@ -48,8 +55,35 @@ export const changeFavorite = createAsyncThunk<Offer, FavoriteRequest, FavoriteT
     condition: ({offerId}, {getState}) => {
       const {user, favorites} = getState();
       return user.authorizationStatus === 'authorized'
-        && favorites.status === 'success'
+        && (favorites.status === 'success' || favorites.changes[offerId]?.status === 'queued')
         && favorites.changes[offerId]?.status !== 'loading';
     },
   }
 );
+
+export const toggleFavorite = (request: FavoriteRequest) =>
+  (dispatch: AppDispatch, getState: () => RootState) => {
+    const {offerId} = request;
+    const {user, favorites} = getState();
+    if (user.authorizationStatus !== 'authorized' || favorites.status !== 'success') {
+      return;
+    }
+
+    const change = favorites.changes[offerId];
+    if (change?.status === 'loading') {
+      return;
+    }
+    if (change?.status === 'queued') {
+      dispatch(cancelFavorite(offerId));
+      return;
+    }
+
+    dispatch(queueFavorite(request));
+    const queued = getState().favorites.changes[offerId];
+    window.setTimeout(() => {
+      // Only this queued click may submit, even after cancellation, another click or logout.
+      if (queued && getState().favorites.changes[offerId] === queued) {
+        void dispatch(changeFavorite(request));
+      }
+    }, FAVORITE_DEBOUNCE_MS);
+  };

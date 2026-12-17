@@ -1,41 +1,49 @@
 import {createReducer} from '@reduxjs/toolkit';
-import type {AuthorizationStatus, User} from '@/types/auth';
 import {checkAuth, login, logout, resetAuthorization} from './auth-actions';
+import type {AuthorizationStatus, User} from '@/types/auth';
 
 interface UserState {
   authorizationStatus: AuthorizationStatus;
   user: User | null;
   isSigningIn: boolean;
   isSigningOut: boolean;
+  sessionError: string | null;
   loginError: string | null;
   logoutError: string | null;
 }
 
-const initialState: UserState = {
+const INITIAL_STATE: UserState = {
   authorizationStatus: 'unknown',
   user: null,
   isSigningIn: false,
   isSigningOut: false,
+  sessionError: null,
   loginError: null,
   logoutError: null,
 };
 
-export const user = createReducer(initialState, (builder) => {
+export const user = createReducer(INITIAL_STATE, (builder) => {
   builder
     .addCase(resetAuthorization, (state) => {
       state.authorizationStatus = 'unauthorized';
       state.user = null;
     })
+    .addCase(checkAuth.pending, (state) => {
+      state.authorizationStatus = 'unknown';
+      state.sessionError = null;
+    })
     .addCase(checkAuth.fulfilled, (state, {payload}) => {
       state.authorizationStatus = 'authorized';
       state.user = payload;
     })
-    .addCase(checkAuth.rejected, (state) => {
+    .addCase(checkAuth.rejected, (state, {payload}) => {
+      state.sessionError = payload ?? null;
       state.authorizationStatus = 'unauthorized';
       state.user = null;
     })
     .addCase(login.pending, (state) => {
       state.isSigningIn = true;
+      state.sessionError = null;
       state.loginError = null;
     })
     .addCase(login.fulfilled, (state, {payload}) => {

@@ -1,6 +1,6 @@
 import axios from 'axios';
-import type {AxiosInstance} from 'axios';
 import {StatusCodes} from 'http-status-codes';
+import type {AxiosInstance} from 'axios';
 import {dropToken, getToken} from './token';
 
 const API_URL = 'https://14.design.htmlacademy.pro/six-cities';
