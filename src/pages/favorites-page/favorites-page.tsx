@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
+import {TestId} from '@/constants/test-id';
 import Page from '@components/page/page';
 import Spinner from '@components/spinner/spinner';
 import {useAppDispatch} from '@/hooks/use-app-dispatch';
@@ -46,8 +47,8 @@ function FavoritesPage() {
             )}
             {isEmpty && (
               <div className="favorites__status-wrapper">
-                <b className="favorites__status">Nothing yet saved.</b>
-                <p className="favorites__status-description">
+                <b className="favorites__status" data-testid={TestId.EmptyFavoritesTitle}>Nothing yet saved.</b>
+                <p className="favorites__status-description" data-testid={TestId.EmptyFavoritesDescription}>
                   Save properties to narrow down search or plan your future trips.
                 </p>
               </div>

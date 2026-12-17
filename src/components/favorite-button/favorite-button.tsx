@@ -1,4 +1,5 @@
 import {useNavigate} from 'react-router-dom';
+import {TestId} from '@/constants/test-id';
 import {AppPath} from '@router/paths';
 import {useAppDispatch} from '@/hooks/use-app-dispatch';
 import {useAppSelector} from '@/hooks/use-app-selector';
@@ -33,6 +34,7 @@ function FavoriteButton({offerId, variant}: FavoriteButtonProps) {
       <button
         className={`${className}${isFavorite ? ` ${className}--active` : ''} button`}
         type="button"
+        data-testid={TestId.FavoriteButton}
         aria-pressed={isFavorite}
         disabled={authorization === 'unknown' || (authorization === 'authorized' && favoritesStatus !== 'success') || changeStatus === 'loading'}
         onClick={handleFavoriteClick}

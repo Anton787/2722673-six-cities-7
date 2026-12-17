@@ -1,4 +1,5 @@
 import {generatePath, Link} from 'react-router-dom';
+import {TestId} from '@/constants/test-id';
 import {getRatingWidth} from '@/utils/get-rating-width';
 import FavoriteButton from '@components/favorite-button/favorite-button';
 import {AppPath} from '@router/paths';
@@ -24,15 +25,17 @@ function OfferCard({offer, variant = 'cities', onActiveOfferChange}: OfferCardPr
 
   return (
     <article
+      data-testid={TestId.OfferCard}
       className={`${variant}__card place-card`}
       onMouseEnter={handleCardMouseEnter}
       onMouseLeave={handleCardMouseLeave}
     >
-      {offer.isPremium && <div className="place-card__mark"><span>Premium</span></div>}
+      {offer.isPremium && <div className="place-card__mark" data-testid={TestId.PremiumLabel}><span>Premium</span></div>}
       <div className={`${variant}__image-wrapper place-card__image-wrapper`}>
         <Link to={offerPath}>
           <img
             className="place-card__image"
+            data-testid={TestId.OfferImage}
             src={offer.previewImage}
             width={isCompact ? 150 : 260}
             height={isCompact ? 110 : 200}
@@ -43,7 +46,7 @@ function OfferCard({offer, variant = 'cities', onActiveOfferChange}: OfferCardPr
       <div className={isCompact ? 'favorites__card-info place-card__info' : 'place-card__info'}>
         <div className="place-card__price-wrapper">
           <div className="place-card__price">
-            <b className="place-card__price-value">&euro;{offer.price}</b>
+            <b className="place-card__price-value" data-testid={TestId.OfferPrice}>&euro;{offer.price}</b>
             <span className="place-card__price-text">&#47;&nbsp;night</span>
           </div>
           <FavoriteButton offerId={offer.id} variant="place-card" />
@@ -55,7 +58,7 @@ function OfferCard({offer, variant = 'cities', onActiveOfferChange}: OfferCardPr
           </div>
         </div>
         <h2 className="place-card__name">
-          <Link to={offerPath}>{offer.title}</Link>
+          <Link to={offerPath} data-testid={TestId.OfferLink}>{offer.title}</Link>
         </h2>
         <p className="place-card__type">{offer.type.charAt(0).toUpperCase() + offer.type.slice(1)}</p>
       </div>

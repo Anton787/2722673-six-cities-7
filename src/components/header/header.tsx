@@ -1,4 +1,5 @@
 import {Link, useLocation} from 'react-router-dom';
+import {TestId} from '@/constants/test-id';
 import {useAppDispatch} from '@/hooks/use-app-dispatch';
 import {useAppSelector} from '@/hooks/use-app-selector';
 import {
@@ -43,7 +44,7 @@ function Header() {
   }
 
   return (
-    <header className="header">
+    <header className="header" data-testid={TestId.Header}>
       <div className="container">
         <div className="header__wrapper">
           <div className="header__left">
@@ -60,12 +61,13 @@ function Header() {
                       <Link
                         className="header__nav-link header__nav-link--profile"
                         to={AppPath.Favorites}
+                        data-testid={TestId.ProfileLink}
                       >
                         <div className="header__avatar-wrapper user__avatar-wrapper">
                           <img src={user.avatarUrl} alt="" width="20" height="20" />
                         </div>
                         <span className="header__user-name user__name">{user.email}</span>
-                        <span className="header__favorite-count">
+                        <span className="header__favorite-count" data-testid={TestId.FavoritesCount}>
                           {favoritesStatus === 'success' ? favoritesCount : '…'}
                         </span>
                       </Link>
@@ -76,6 +78,7 @@ function Header() {
                         type="button"
                         onClick={() => void handleSignOutClick()}
                         disabled={isSigningOut}
+                        data-testid={TestId.SignOut}
                       >
                         <span className="header__signout">Sign out</span>
                       </button>
@@ -86,6 +89,7 @@ function Header() {
                     <Link
                       className="header__nav-link header__nav-link--profile"
                       to={AppPath.Login}
+                      data-testid={TestId.LoginLink}
                     >
                       <div className="header__avatar-wrapper user__avatar-wrapper" />
                       <span className="header__login">Sign in</span>

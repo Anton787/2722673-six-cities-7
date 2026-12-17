@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import type {FormEvent, KeyboardEvent} from 'react';
+import {TestId} from '@/constants/test-id';
 import {SortType} from '@/constants/sorting';
 import './sorting-options.css';
 
@@ -37,6 +38,7 @@ function SortingOptions({sorting, onSortingChange}: SortingOptionsProps) {
         className="places__sorting-type sorting-options__toggle"
         type="button"
         aria-expanded={isOpen}
+        data-testid={TestId.SortingToggle}
         onClick={handleToggleClick}
         onKeyDown={handleToggleKeyDown}
       >

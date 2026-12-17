@@ -1,3 +1,4 @@
+import {TestId} from '@/constants/test-id';
 import './cities-list.css';
 
 type CitiesListProps = {
@@ -16,6 +17,7 @@ function CitiesList({cities, selectedCity, onCityChange}: CitiesListProps) {
               className={`locations__item-link tabs__item cities-list__button${city === selectedCity ? ' tabs__item--active' : ''}`}
               type="button"
               aria-pressed={city === selectedCity}
+              data-testid={TestId.CityButton}
               onClick={() => onCityChange(city)}
             >
               <span>{city}</span>

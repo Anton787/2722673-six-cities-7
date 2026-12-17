@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {Link, Navigate} from 'react-router-dom';
 import type {FormEvent} from 'react';
+import {TestId} from '@/constants/test-id';
 import {CITIES} from '@/constants/city';
 import Page from '@components/page/page';
 import {AppPath} from '@router/paths';
@@ -68,6 +69,7 @@ function LoginPage() {
                 <input
                   className="login__input form__input"
                   id="login-email"
+                  data-testid={TestId.EmailInput}
                   type="email"
                   name="email"
                   autoComplete="email"
@@ -81,6 +83,7 @@ function LoginPage() {
                 <input
                   className="login__input form__input"
                   id="login-password"
+                  data-testid={TestId.PasswordInput}
                   type="password"
                   name="password"
                   autoComplete="current-password"
@@ -91,7 +94,7 @@ function LoginPage() {
                   required
                 />
               </div>
-              <button className="login__submit form__submit button" type="submit" disabled={isSubmitting}>
+              <button data-testid={TestId.LoginSubmit} className="login__submit form__submit button" type="submit" disabled={isSubmitting}>
                 {isSubmitting ? 'Signing in…' : 'Sign in'}
               </button>
               {error && <p id="login-error" role="alert">{error}</p>}
@@ -99,7 +102,7 @@ function LoginPage() {
           </section>
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <Link className="locations__item-link" to={AppPath.Main} onClick={handleCityClick}>
+              <Link data-testid={TestId.SuggestedCity} className="locations__item-link" to={AppPath.Main} onClick={handleCityClick}>
                 <span>{suggestedCity}</span>
               </Link>
             </div>

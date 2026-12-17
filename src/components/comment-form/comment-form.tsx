@@ -1,5 +1,6 @@
 import {Fragment, useState} from 'react';
 import type {ChangeEvent, FormEvent} from 'react';
+import {TestId} from '@/constants/test-id';
 import {MAX_COMMENT_LENGTH, MIN_COMMENT_LENGTH, REVIEW_RATINGS} from '@/constants/review';
 import {useAppDispatch} from '@/hooks/use-app-dispatch';
 import {submitReview} from '@/store/action';
@@ -63,6 +64,7 @@ function CommentForm({offerId}: CommentFormProps) {
               value={value}
               id={`${value}-stars`}
               type="radio"
+              data-testid={TestId.ReviewRating}
               disabled={isSubmitting}
               checked={review.rating === value}
               onChange={handleRatingChange}
@@ -82,6 +84,7 @@ function CommentForm({offerId}: CommentFormProps) {
         className="reviews__textarea form__textarea"
         id="review"
         name="review"
+        data-testid={TestId.ReviewText}
         placeholder="Tell how was your stay, what you like and what can be improved"
       />
       <div className="reviews__button-wrapper">
@@ -93,6 +96,7 @@ function CommentForm({offerId}: CommentFormProps) {
           className="reviews__submit form__submit button"
           type="submit"
           disabled={!canSubmit || isSubmitting}
+          data-testid={TestId.ReviewSubmit}
         >
           {isSubmitting ? 'Submitting…' : 'Submit'}
         </button>

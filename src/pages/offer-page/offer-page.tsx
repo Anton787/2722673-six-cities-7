@@ -1,5 +1,6 @@
 import {useEffect} from 'react';
 import {Navigate, useParams} from 'react-router-dom';
+import {TestId} from '@/constants/test-id';
 import {getRatingWidth} from '@/utils/get-rating-width';
 import {MAX_OFFER_IMAGES_COUNT} from '@/constants/offer';
 import Page from '@components/page/page';
@@ -62,7 +63,7 @@ function OfferPage() {
             <div className="offer__gallery">
               {photos.map(({src, key}) => (
                 <div className="offer__image-wrapper" key={key}>
-                  <img className="offer__image" src={src} alt={offer.title} />
+                  <img data-testid={TestId.OfferPhoto} className="offer__image" src={src} alt={offer.title} />
                 </div>
               ))}
             </div>
@@ -71,26 +72,26 @@ function OfferPage() {
             <div className="offer__wrapper">
               {offer.isPremium && <div className="offer__mark"><span>Premium</span></div>}
               <div className="offer__name-wrapper">
-                <h1 className="offer__name">
+                <h1 className="offer__name" data-testid={TestId.OfferTitle}>
                   {offer.title}
                 </h1>
                 <FavoriteButton offerId={offer.id} variant="offer" />
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">
-                  <span style={{width: getRatingWidth(offer.rating)}}></span>
+                  <span data-testid={TestId.OfferStars} style={{width: getRatingWidth(offer.rating)}}></span>
                   <span className="visually-hidden">Rating</span>
                 </div>
-                <span className="offer__rating-value rating__value">{offer.rating}</span>
+                <span data-testid={TestId.OfferRating} className="offer__rating-value rating__value">{offer.rating}</span>
               </div>
               <ul className="offer__features">
                 <li className="offer__feature offer__feature--entire">
                   {offer.type.charAt(0).toUpperCase() + offer.type.slice(1)}
                 </li>
-                <li className="offer__feature offer__feature--bedrooms">
+                <li className="offer__feature offer__feature--bedrooms" data-testid={TestId.Bedrooms}>
                   {offer.bedrooms} {offer.bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}
                 </li>
-                <li className="offer__feature offer__feature--adults">
+                <li className="offer__feature offer__feature--adults" data-testid={TestId.MaxAdults}>
                   Max {offer.maxAdults} {offer.maxAdults === 1 ? 'adult' : 'adults'}
                 </li>
               </ul>
@@ -117,7 +118,7 @@ function OfferPage() {
                   <span className="offer__user-name">
                     {offer.host.name}
                   </span>
-                  {offer.host.isPro && <span className="offer__user-status">Pro</span>}
+                  {offer.host.isPro && <span data-testid={TestId.HostStatus} className="offer__user-status">Pro</span>}
                 </div>
                 <div className="offer__description"><p className="offer__text">{offer.description}</p></div>
               </div>
