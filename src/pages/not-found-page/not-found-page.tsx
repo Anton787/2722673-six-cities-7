@@ -1,15 +1,17 @@
 import {Link} from 'react-router-dom';
+import {TestId} from '@/constants/test-id';
+import Page from '@components/page/page';
 import {AppPath} from '@router/paths';
 
 function NotFoundPage() {
   return (
-    <div className="page page--gray">
+    <Page className="page page--gray">
       <main className="page__main container">
-        <h1>404 Not Found</h1>
+        <h1 data-testid={TestId.NotFoundTitle}>404 Not Found</h1>
         <p>Страница, которую вы ищете, не существует.</p>
-        <Link to={AppPath.main}>Вернуться на главную</Link>
+        <Link to={AppPath.Main}>Вернуться на главную</Link>
       </main>
-    </div>
+    </Page>
   );
 }
 

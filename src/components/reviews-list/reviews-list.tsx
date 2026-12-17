@@ -1,7 +1,8 @@
 import {memo} from 'react';
-import type {Review} from '@/types/offer';
+import {TestId} from '@/constants/test-id';
 import ReviewItem from '@components/review-item/review-item';
 import {MAX_REVIEWS_COUNT} from '@/constants/review';
+import type {Review} from '@/types/offer';
 
 type ReviewsListProps = {
   reviews: Review[];
@@ -14,7 +15,9 @@ const ReviewsList = memo(({reviews}: ReviewsListProps) => {
 
   return (
     <>
-      <h2 className="reviews__title">Reviews &middot; <span className="reviews__amount">{reviews.length}</span></h2>
+      <h2 className="reviews__title" data-testid={TestId.ReviewsTitle}>
+        Reviews &middot; <span className="reviews__amount">{reviews.length}</span>
+      </h2>
       <ul className="reviews__list">
         {displayedReviews.map((review) => <ReviewItem key={review.id} review={review} />)}
       </ul>

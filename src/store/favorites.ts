@@ -1,28 +1,33 @@
 import {createReducer} from '@reduxjs/toolkit';
-import type {Offer} from '@/types/offer';
-import {changeFavorite, fetchFavorites} from './favorite-actions';
+import {cancelFavorite, changeFavorite, fetchFavorites, queueFavorite} from './favorite-actions';
 import {logout, resetAuthorization} from './auth-actions';
+import type {Offer} from '@/types/offer';
 
 type FavoritesStatus = 'idle' | 'loading' | 'success' | 'error';
+
+type FavoriteChange =
+  | {status: 'queued'; isFavorite: boolean}
+  | {status: 'loading'; requestId: string; isFavorite: boolean}
+  | {status: 'error'};
 
 interface FavoritesState {
   offers: Offer[];
   status: FavoritesStatus;
   requestId: string | null;
-  changes: Partial<Record<string, {requestId: string; status: 'loading' | 'error'}>>;
+  changes: Partial<Record<string, FavoriteChange>>;
 }
 
-const initialState: FavoritesState = {
+const INITIAL_STATE: FavoritesState = {
   offers: [],
   status: 'idle',
   requestId: null,
   changes: {},
 };
 
-export const favorites = createReducer(initialState, (builder) => {
+export const favorites = createReducer(INITIAL_STATE, (builder) => {
   builder
-    .addCase(resetAuthorization, () => initialState)
-    .addCase(logout.fulfilled, (state, {payload}) => payload ? initialState : state)
+    .addCase(resetAuthorization, () => INITIAL_STATE)
+    .addCase(logout.fulfilled, (state, {payload}) => payload ? INITIAL_STATE : state)
     .addCase(fetchFavorites.pending, (state, {meta}) => {
       state.status = 'loading';
       state.requestId = meta.requestId;
@@ -30,6 +35,7 @@ export const favorites = createReducer(initialState, (builder) => {
     .addCase(fetchFavorites.fulfilled, (state, {meta, payload}) => {
       if (state.requestId === meta.requestId) {
         state.offers = payload;
+        state.changes = {};
         state.status = 'success';
         state.requestId = null;
       }
@@ -40,11 +46,20 @@ export const favorites = createReducer(initialState, (builder) => {
         state.requestId = null;
       }
     })
+    .addCase(queueFavorite, (state, {payload}) => {
+      state.changes[payload.offerId] = {status: 'queued', isFavorite: payload.isFavorite};
+    })
+    .addCase(cancelFavorite, (state, {payload}) => {
+      if (state.changes[payload]?.status === 'queued') {
+        delete state.changes[payload];
+      }
+    })
     .addCase(changeFavorite.pending, (state, {meta}) => {
-      state.changes[meta.arg.offerId] = {requestId: meta.requestId, status: 'loading'};
+      state.changes[meta.arg.offerId] = {requestId: meta.requestId, status: 'loading', isFavorite: meta.arg.isFavorite};
     })
     .addCase(changeFavorite.fulfilled, (state, {meta, payload}) => {
-      if (state.changes[payload.id]?.requestId !== meta.requestId) {
+      const change = state.changes[payload.id];
+      if (change?.status !== 'loading' || change.requestId !== meta.requestId) {
         return;
       }
 
@@ -58,14 +73,13 @@ export const favorites = createReducer(initialState, (builder) => {
         state.offers.splice(index, 1);
       }
 
-      state.status = 'success';
-      state.requestId = null;
       delete state.changes[payload.id];
     })
     .addCase(changeFavorite.rejected, (state, {meta}) => {
       const change = state.changes[meta.arg.offerId];
-      if (change?.requestId === meta.requestId) {
-        change.status = 'error';
+      if (change?.status === 'loading' && change.requestId === meta.requestId) {
+        state.changes[meta.arg.offerId] = {status: 'error'};
+        state.status = 'idle';
       }
     });
 });

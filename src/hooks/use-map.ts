@@ -1,8 +1,8 @@
 import {useEffect, useState} from 'react';
-import type {RefObject} from 'react';
 import {Map, TileLayer} from 'leaflet';
-import type {City} from '@/types/offer';
+import type {RefObject} from 'react';
 import {MAP_MAX_ZOOM, MAP_TILE_URL} from '@/constants/map';
+import type {City} from '@/types/offer';
 
 function useMap(mapRef: RefObject<HTMLElement>, city: City): Map | null {
   const [map, setMap] = useState<Map | null>(null);
@@ -19,7 +19,7 @@ function useMap(mapRef: RefObject<HTMLElement>, city: City): Map | null {
     });
 
     new TileLayer(MAP_TILE_URL, {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: MAP_MAX_ZOOM,
     }).addTo(instance);
 

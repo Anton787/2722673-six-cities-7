@@ -16,6 +16,7 @@ export interface Host {
 }
 
 export type OfferType = 'apartment' | 'room' | 'house' | 'hotel';
+export type OfferCardVariant = 'cities' | 'favorites' | 'near-places';
 
 export interface BaseOffer {
   id: string;

@@ -1,4 +1,4 @@
-import {BrowserRouter, Route, Routes} from 'react-router-dom';
+import {BrowserRouter, Navigate, Route, Routes} from 'react-router-dom';
 import {AppPath} from '@router/paths';
 import MainPage from '@pages/main-page/main-page';
 import LoginPage from '@pages/login-page/login-page';
@@ -12,19 +12,19 @@ function AppRouter() {
     <BrowserRouter>
       <Routes>
         <Route
-          path={AppPath.main}
+          path={AppPath.Main}
           element={
             <MainPage />
           }
         />
         <Route
-          path={AppPath.login}
+          path={AppPath.Login}
           element={
             <LoginPage />
           }
         />
         <Route
-          path={AppPath.favorites}
+          path={AppPath.Favorites}
           element={
             <PrivateRoute>
               <FavoritesPage />
@@ -32,18 +32,13 @@ function AppRouter() {
           }
         />
         <Route
-          path={AppPath.offer}
+          path={AppPath.Offer}
           element={
             <OfferPage />
           }
         />
-        <Route
-          path={AppPath.notFound}
-          element={
-            <NotFoundPage />
-          }
-        />
-        <Route path={AppPath.offerNotFound} element={<NotFoundPage />} />
+        <Route path={AppPath.NotFound} element={<Navigate to={AppPath.OfferNotFound} replace />} />
+        <Route path={AppPath.OfferNotFound} element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   );

@@ -1,15 +1,17 @@
 import {createAction, createAsyncThunk} from '@reduxjs/toolkit';
 import {isAxiosError} from 'axios';
-import type {AxiosInstance} from 'axios';
 import {StatusCodes} from 'http-status-codes';
-import type {Credentials, User} from '@/types/auth';
+import type {AxiosInstance} from 'axios';
+import {ApiRoute} from '@/constants/api';
 import {dropToken, getToken, saveToken} from '@/services/token';
+import type {Credentials, User} from '@/types/auth';
 
-const LOGIN_PATH = '/login';
-const LOGOUT_PATH = '/logout';
-const INVALID_CREDENTIALS_MESSAGE = 'Check your email and password. Use at least one letter and one number.';
-const LOGIN_ERROR_MESSAGE = 'Could not sign in. Please try again.';
-const LOGOUT_ERROR_MESSAGE = 'Could not sign out. Please try again.';
+const AuthErrorMessage = {
+  InvalidCredentials: 'Check your email and password. Use at least one letter and one number.',
+  Login: 'Could not sign in. Please try again.',
+  Logout: 'Could not sign out. Please try again.',
+  Session: 'Could not check your session. Please try again.',
+} as const;
 
 type AuthThunkConfig = {extra: AxiosInstance; rejectValue: string};
 
@@ -32,11 +34,18 @@ function readAuthInfo(data: unknown): User & {token: string} {
 
 export const checkAuth = createAsyncThunk<User, void, AuthThunkConfig>(
   'auth/check',
-  async (_, {extra: api}) => {
-    const {data} = await api.get<unknown>(LOGIN_PATH);
-    const {token, ...user} = readAuthInfo(data);
-    saveToken(token);
-    return user;
+  async (_, {extra: api, rejectWithValue}) => {
+    try {
+      const {data} = await api.get<unknown>(ApiRoute.Login);
+      const {token, ...user} = readAuthInfo(data);
+      saveToken(token);
+      return user;
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === StatusCodes.UNAUTHORIZED) {
+        throw error;
+      }
+      return rejectWithValue(AuthErrorMessage.Session);
+    }
   }
 );
 
@@ -44,13 +53,13 @@ export const login = createAsyncThunk<User, Credentials, AuthThunkConfig>(
   'auth/login',
   async (credentials, {extra: api, rejectWithValue}) => {
     try {
-      const {data} = await api.post<unknown>(LOGIN_PATH, credentials);
+      const {data} = await api.post<unknown>(ApiRoute.Login, credentials);
       const {token, ...user} = readAuthInfo(data);
       saveToken(token);
       return user;
     } catch (error) {
       const isBadRequest = isAxiosError(error) && error.response?.status === StatusCodes.BAD_REQUEST;
-      return rejectWithValue(isBadRequest ? INVALID_CREDENTIALS_MESSAGE : LOGIN_ERROR_MESSAGE);
+      return rejectWithValue(isBadRequest ? AuthErrorMessage.InvalidCredentials : AuthErrorMessage.Login);
     }
   }
 );
@@ -61,10 +70,10 @@ export const logout = createAsyncThunk<boolean, void, AuthThunkConfig>(
     const token = getToken();
 
     try {
-      await api.delete(LOGOUT_PATH);
+      await api.delete(ApiRoute.Logout);
     } catch (error) {
       if (!isAxiosError(error) || error.response?.status !== StatusCodes.UNAUTHORIZED) {
-        return rejectWithValue(LOGOUT_ERROR_MESSAGE);
+        return rejectWithValue(AuthErrorMessage.Logout);
       }
     }
 

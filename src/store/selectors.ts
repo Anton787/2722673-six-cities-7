@@ -28,13 +28,25 @@ export const selectFavoritesStatus = (state: RootState) => state.favorites.statu
 export const selectFavoriteChange = (state: RootState, offerId: string) => state.favorites.changes[offerId]?.status;
 
 export const selectFavoriteIds = createSelector(
-  [selectFavoriteOffers],
-  (offers) => new Set(offers.map(({id}) => id))
+  [selectFavoriteOffers, (state: RootState) => state.favorites.changes],
+  (offers, changes) => {
+    const ids = new Set(offers.map(({id}) => id));
+    Object.entries(changes).forEach(([id, change]) => {
+      if (change?.status === 'queued' || change?.status === 'loading') {
+        if (change.isFavorite) {
+          ids.add(id);
+        } else {
+          ids.delete(id);
+        }
+      }
+    });
+    return ids;
+  }
 );
 
 export const selectFavoritesCount = createSelector(
-  [selectFavoriteOffers],
-  (favorites) => favorites.length
+  [selectFavoriteIds],
+  (ids) => ids.size
 );
 
 export const selectAuthorizationStatus = (state: RootState) => state.user.authorizationStatus;
@@ -44,3 +56,11 @@ export const selectIsSigningIn = (state: RootState) => state.user.isSigningIn;
 export const selectIsSigningOut = (state: RootState) => state.user.isSigningOut;
 export const selectLoginError = (state: RootState) => state.user.loginError;
 export const selectLogoutError = (state: RootState) => state.user.logoutError;
+
+export const selectSessionError = (state: RootState) => state.user.sessionError;
+export const selectHasPendingFavorites = (state: RootState) =>
+  Object.values(state.favorites.changes).some((change) => change?.status === 'queued' || change?.status === 'loading');
+
+export const selectShouldFetchFavorites = (state: RootState) =>
+  state.user.authorizationStatus === 'authorized' && state.favorites.status === 'idle'
+  && !selectHasPendingFavorites(state);
